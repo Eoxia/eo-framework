@@ -52,17 +52,23 @@ if ( ! class_exists( '\eoxia\ZIP_Util' ) ) {
 			$data = array( 'state' => true, 'list_file' => array() );
 
 			if ( $zip->open( $zip_path ) === true ) {
-				if ( ! $zip->extractTo( $destination_path ) ) {
-					$data['state'] = false;
+				$valid_archive = true;
+
+				for ( $i = 0; $i < $zip->numFiles; $i++ ) {
+					$filename = $zip->getNameIndex( $i );
+					$norm     = str_replace( '\\', '/', (string) $filename );
+
+					if ( '' === $norm || 0 === strpos( $norm, '/' ) || false !== strpos( $norm, '../' ) || '..' === $norm || false !== strpos( $norm, '://' ) ) {
+						$valid_archive = false;
+						break;
+					}
+
+					$data['list_file'][] = $filename;
 				}
 
-				// Récupérations de tous les fichiers.
-				for ( $i = 0; $i < $zip->numFiles; $i++ ) {
-					$filename = $zip->getNameIndex( 0 );
-
-					if ( isset( $filename ) ) {
-						$data['list_file'][] = $filename;
-					}
+				if ( ! $valid_archive || ! $zip->extractTo( $destination_path ) ) {
+					$data['state']     = false;
+					$data['list_file'] = array();
 				}
 
 				$zip->close();

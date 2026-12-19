@@ -282,25 +282,44 @@ if ( ! class_exists( '\eoxia\Post_Class' ) ) {
 				return array();
 			}
 
-			$where = ' AND ( ';
+			$allowed_post_columns = array(
+				'ID',
+				'post_author',
+				'post_date',
+				'post_content',
+				'post_title',
+				'post_excerpt',
+				'post_status',
+				'post_name',
+				'post_type',
+			);
 
-			if ( ! empty( $array ) ) {
-				foreach ( $array as $key => $element ) {
-					if ( is_array( $element ) ) {
-						foreach ( $element as $sub_element ) {
-							$where .= ' AND ( ' === $where ? '' : ' OR ';
-							$where .= ' (PM.meta_key="' . $sub_element . '" AND PM.meta_value LIKE "%' . $search . '%") ';
-						}
-					} else {
-						$where .= ' AND ( ' === $where ? '' : ' OR ';
-						$where .= ' P.' . $element . ' LIKE "%' . $search . '%" ';
+			$clauses = array();
+			$params  = array( $this->get_type() );
+			$like    = '%' . $wpdb->esc_like( (string) $search ) . '%';
+
+			foreach ( $array as $element ) {
+				if ( is_array( $element ) ) {
+					foreach ( $element as $sub_element ) {
+						$clauses[] = '(PM.meta_key = %s AND PM.meta_value LIKE %s)';
+						$params[]  = (string) $sub_element;
+						$params[]  = $like;
+					}
+				} else {
+					$col = preg_replace( '/[^a-zA-Z0-9_]/', '', (string) $element );
+					if ( in_array( $col, $allowed_post_columns, true ) ) {
+						$clauses[] = "P.{$col} LIKE %s";
+						$params[]  = $like;
 					}
 				}
 			}
 
-			$where .= ' ) ';
+			if ( empty( $clauses ) ) {
+				return array();
+			}
 
-			$list_group = $wpdb->get_results( "SELECT DISTINCT P.ID FROM {$wpdb->posts} as P JOIN {$wpdb->postmeta} AS PM ON PM.post_id=P.ID WHERE P.post_type='" . $this->get_type() . "'" . $where );
+			$sql        = "SELECT DISTINCT P.ID FROM {$wpdb->posts} as P JOIN {$wpdb->postmeta} AS PM ON PM.post_id=P.ID WHERE P.post_type=%s AND ( " . implode( ' OR ', $clauses ) . ' )';
+			$list_group = $wpdb->get_results( $wpdb->prepare( $sql, $params ) );
 			$list_model = array();
 			if ( ! empty( $list_group ) ) {
 				foreach ( $list_group as $element ) {

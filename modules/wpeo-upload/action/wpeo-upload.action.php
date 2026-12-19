@@ -70,9 +70,6 @@ if ( ! class_exists( '\eoxia\WPEO_Upload_Action' ) ) {
 		 * @todo: nonce
 		 */
 		public function callback_associate_file() {
-			error_reporting(1);
-			// check_ajax_referer( 'associate_file' );
-
 			$data = WPEO_Upload_Class::g()->get_post_data( 'associate_file' );
 
 			$view          = '';
@@ -85,22 +82,31 @@ if ( ! class_exists( '\eoxia\WPEO_Upload_Action' ) ) {
 				$baseurl       = str_replace( '\\', '/', $wp_upload_dir['baseurl'] );
 
 				$file      = get_post( $data['file_id'] );
-				$file_path = str_replace( $wp_upload_dir['url'], $path, $file->guid );
-				$basename  = basename( $file->guid );
-				$new_path  = $basedir . '/' . $data['upload_dir'] . '/' . $basename;
-				$new_url   = $baseurl . '/' . $data['upload_dir'] . '/' . $basename;
+				if ( $file && 'attachment' === $file->post_type ) {
+					$file_path = str_replace( $wp_upload_dir['url'], $path, $file->guid );
+					$basename  = basename( $file->guid );
+					$target_dir = $basedir . '/' . $data['upload_dir'];
+					$new_path   = $target_dir . '/' . $basename;
+					$new_url    = $baseurl . '/' . $data['upload_dir'] . '/' . $basename;
 
-				rename( $file_path, $new_path );
+					$real_basedir    = realpath( $basedir );
+					$real_source     = realpath( $file_path );
+					$real_target_dir = realpath( $target_dir );
 
-				global $wpdb;
+					if ( $real_basedir && $real_source && $real_target_dir && 0 === strpos( $real_source, $real_basedir ) && 0 === strpos( $real_target_dir, $real_basedir ) ) {
+						rename( $real_source, $real_target_dir . '/' . $basename );
 
-				$wpdb->query( $wpdb->prepare("UPDATE {$wpdb->posts} SET guid=%s WHERE ID=%d", array( $new_url, $data['file_id'] ) ) );
-				update_post_meta( $data['file_id'], '_wp_attached_file', $data['upload_dir'] . '/' . $basename );
-				set_post_type( $data['file_id'], 'wps-file' );
+						global $wpdb;
+
+						$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->posts} SET guid=%s WHERE ID=%d", array( $new_url, $data['file_id'] ) ) );
+						update_post_meta( $data['file_id'], '_wp_attached_file', $data['upload_dir'] . '/' . $basename );
+						set_post_type( $data['file_id'], 'wps-file' );
+					}
+				}
 			}
 
 			// If post ID is not empty.
-			if ( ! empty( $data['id'] ) ) {
+			if ( ! empty( $data['id'] ) && ! empty( $data['model_name'] ) ) {
 				if ( 'true' === $data['single'] ) {
 					$element = WPEO_Upload_Class::g()->set_thumbnail( $data );
 				} else {
@@ -157,6 +163,10 @@ if ( ! class_exists( '\eoxia\WPEO_Upload_Action' ) ) {
 		public function callback_dissociate_file() {
 			$data = WPEO_Upload_Class::g()->get_post_data( 'dissociate_file' );
 
+			if ( empty( $data['model_name'] ) ) {
+				wp_send_json_error();
+			}
+
 			$element = WPEO_Upload_Class::g()->dissociate_file( $data );
 
 			ob_start();
@@ -206,6 +216,10 @@ if ( ! class_exists( '\eoxia\WPEO_Upload_Action' ) ) {
 		 */
 		public function callback_set_thumbnail() {
 			$data = WPEO_Upload_Class::g()->get_post_data( 'set_thumbnail' );
+
+			if ( empty( $data['model_name'] ) ) {
+				wp_send_json_error();
+			}
 
 			$element = WPEO_Upload_Class::g()->set_thumbnail( $data );
 

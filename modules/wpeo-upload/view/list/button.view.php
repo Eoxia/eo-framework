@@ -27,7 +27,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 			data-mime-type="<?php echo esc_attr( $atts['mime_type'] ); ?>"
 			data-size="<?php echo esc_attr( $atts['size'] ); ?>"
 			data-upload-dir="<?php echo esc_attr( $atts['upload_dir'] ); ?>"
-			data-display-type="<?php echo esc_attr( $atts['display_type'] ); ?>">
+			data-display-type="<?php echo esc_attr( $atts['display_type'] ); ?>"
+			data-nonce="<?php echo esc_attr( wp_create_nonce( 'associate_file' ) ); ?>">
 			<i class="fas fa-plus" aria-hidden="true"></i>
 			<?php esc_html_e( 'Add an attached file', 'wpeo-upload' ); ?></a>
 	<?php endif; ?>
