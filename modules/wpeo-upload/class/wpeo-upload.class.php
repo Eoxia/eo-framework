@@ -55,21 +55,29 @@ if ( ! class_exists( '\eoxia\WPEO_Upload_Class' ) ) {
 		 * }
 		 */
 		public function get_post_data( $nonce_name ) {
-			// check_ajax_referer( $nonce_name );
+			check_ajax_referer( $nonce_name );
+
+			if ( ! current_user_can( 'upload_files' ) ) {
+				wp_send_json_error( array( 'message' => __( 'Unauthorized', 'wpeo-upload' ) ), 403 );
+			}
 
 			$data                 = array();
 			$data['id']           = ! empty( $_POST['id'] ) ? (int) $_POST['id'] : 0;
-			$data['title']        = ! empty( $_POST['title'] ) ? sanitize_text_field( $_POST['title'] ) : '';
-			$data['mode']         = ! empty( $_POST['mode'] ) ? sanitize_text_field( $_POST['mode'] ) : '';
-			$data['field_name']   = ! empty( $_POST['field_name'] ) ? sanitize_text_field( $_POST['field_name'] ) : '';
-			$data['model_name']   = ! empty( $_POST['model_name'] ) ? stripslashes( sanitize_text_field( $_POST['model_name'] ) ) : '';
-			$data['custom_class'] = ! empty( $_POST['custom_class'] ) ? stripslashes( sanitize_text_field( $_POST['custom_class'] ) ) : '';
-			$data['size']         = ! empty( $_POST['size'] ) ? sanitize_text_field( $_POST['size'] ) : 'thumbnail';
-			$data['single']       = ! empty( $_POST['single'] ) ? sanitize_text_field( $_POST['single'] ) : 'false';
-			$data['mime_type']    = ! empty( $_POST['mime_type'] ) ? sanitize_text_field( $_POST['mime_type'] ) : '';
-			$data['display_type'] = ! empty( $_POST['display_type'] ) ? sanitize_text_field( $_POST['display_type'] ) : '';
+			$data['title']        = ! empty( $_POST['title'] ) ? sanitize_text_field( wp_unslash( $_POST['title'] ) ) : '';
+			$data['mode']         = ! empty( $_POST['mode'] ) ? sanitize_text_field( wp_unslash( $_POST['mode'] ) ) : '';
+			$data['field_name']   = ! empty( $_POST['field_name'] ) ? sanitize_text_field( wp_unslash( $_POST['field_name'] ) ) : '';
+			$model_name           = ! empty( $_POST['model_name'] ) ? stripslashes( sanitize_text_field( wp_unslash( $_POST['model_name'] ) ) ) : '';
+			$data['model_name']   = ( ! empty( $model_name ) && class_exists( $model_name ) && is_subclass_of( $model_name, '\eoxia\Object_Class' ) ) ? $model_name : '';
+			$data['custom_class'] = ! empty( $_POST['custom_class'] ) ? stripslashes( sanitize_text_field( wp_unslash( $_POST['custom_class'] ) ) ) : '';
+			$data['size']         = ! empty( $_POST['size'] ) ? sanitize_text_field( wp_unslash( $_POST['size'] ) ) : 'thumbnail';
+			$data['single']       = ! empty( $_POST['single'] ) ? sanitize_text_field( wp_unslash( $_POST['single'] ) ) : 'false';
+			$data['mime_type']    = ! empty( $_POST['mime_type'] ) ? sanitize_text_field( wp_unslash( $_POST['mime_type'] ) ) : '';
+			$display_type         = ! empty( $_POST['display_type'] ) ? sanitize_text_field( wp_unslash( $_POST['display_type'] ) ) : 'box';
+			$data['display_type'] = in_array( $display_type, array( 'box', 'list' ), true ) ? $display_type : 'box';
 			$data['file_id']      = ! empty( $_POST['file_id'] ) ? (int) $_POST['file_id'] : 0;
-			$data['upload_dir']   = ! empty( $_POST['upload_dir'] ) ? sanitize_text_field( $_POST['upload_dir'] ) : '';
+			$upload_dir           = ! empty( $_POST['upload_dir'] ) ? sanitize_text_field( wp_unslash( $_POST['upload_dir'] ) ) : '';
+			$upload_dir           = trim( str_replace( array( '..', '\\', "\0" ), '', $upload_dir ), '/' );
+			$data['upload_dir']   = preg_replace( '#^/+#', '', $upload_dir );
 
 			return $data;
 		}
