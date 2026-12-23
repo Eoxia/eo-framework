@@ -77,7 +77,8 @@ window.eoxiaJS.upload.openPopup = function( event ) {
 
 	event.preventDefault();
 
-	if ( jQuery( this ).hasClass( 'no-file' ) || jQuery( this ).is( "a" ) ) {
+	// Un élément pas encore enregistré (identifiant 0) n'a pas de galerie.
+	if ( jQuery( this ).hasClass( 'no-file' ) || jQuery( this ).is( "a" ) || 0 === jQuery( this ).data( 'id' ) ) {
 		window.eoxiaJS.upload.openMediaFrame();
 	} else {
 		window.eoxiaJS.gallery.open();
@@ -99,7 +100,6 @@ window.eoxiaJS.upload.openMediaFrame = function() {
 			type: window.eoxiaJS.upload.currentButton.data( 'mime-type' )
 		}
 	}).open();
-	console.log(window.eoxiaJS.upload.mediaFrame );
 	window.eoxiaJS.upload.mediaFrame.on( 'insert', function() { window.eoxiaJS.upload.selectedFile(); } );
 };
 
@@ -146,7 +146,8 @@ window.eoxiaJS.upload.associateFile = function() {
 
 		window.eoxiaJS.upload.refreshButton( response.data );
 
-		if ( 'box' === response.data.display_type && 0 !== response.data.id ) {
+		// La galerie n'est rafraîchie que si elle est ouverte : c'est elle qui porte le jeton.
+		if ( 'box' === response.data.display_type && 0 !== response.data.id && jQuery( '.wpeo-gallery' ).length ) {
 			window.eoxiaJS.gallery.open( false );
 		}
 

@@ -32,6 +32,7 @@ if ( ! class_exists( '\eoxia\Custom_Menu_Class' ) ) {
 		public $link;
 		public $additional_attrs;
 		public $other_slug;
+		public $wp;
 
 		/**
 		 * Position of menu.

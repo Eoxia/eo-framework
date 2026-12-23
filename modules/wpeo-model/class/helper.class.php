@@ -93,6 +93,7 @@ if ( ! class_exists( '\eoxia\Helper_Class' ) ) {
 		 * @param string $offset Parameter name.
 		 * @return bool Whether the parameter is set.
 		 */
+		#[\ReturnTypeWillChange]
 		public function offsetExists( $offset ) {
 			return isset( $this->$offset );
 		}
@@ -105,6 +106,7 @@ if ( ! class_exists( '\eoxia\Helper_Class' ) ) {
 		 * @param string $offset Parameter name.
 		 * @return mixed|null Value if set, null otherwise.
 		 */
+		#[\ReturnTypeWillChange]
 		public function offsetGet( $offset ) {
 			return isset( $this->$offset ) ? $this->$offset : null;
 		}
@@ -117,6 +119,7 @@ if ( ! class_exists( '\eoxia\Helper_Class' ) ) {
 		 * @param string $offset Parameter name.
 		 * @param mixed  $value  Parameter value.
 		 */
+		#[\ReturnTypeWillChange]
 		public function offsetSet( $offset, $value ) {
 			$this->$offset = $value;
 		}
@@ -128,6 +131,7 @@ if ( ! class_exists( '\eoxia\Helper_Class' ) ) {
 		 *
 		 * @param string $offset Parameter name.
 		 */
+		#[\ReturnTypeWillChange]
 		public function offsetUnset( $offset ) {
 			unset( $this->$offset );
 		}
