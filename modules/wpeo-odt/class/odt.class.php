@@ -283,6 +283,11 @@ if ( ! class_exists( '\eoxia\ODT_Class' ) ) {
 
 			$document = $this->generate_document( $document_id );
 
+			// Document inconnu ou modèle introuvable : c'est le détail de l'erreur qui a été renvoyé.
+			if ( is_array( $document ) ) {
+				return array_merge( $response, $document );
+			}
+
 			$file_info = $this->check_file( $document );
 
 			if ( $file_info['exists'] ) {
