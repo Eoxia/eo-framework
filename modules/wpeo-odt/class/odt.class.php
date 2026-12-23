@@ -283,6 +283,11 @@ if ( ! class_exists( '\eoxia\ODT_Class' ) ) {
 
 			$document = $this->generate_document( $document_id );
 
+			// Document inconnu ou modèle introuvable : c'est le détail de l'erreur qui a été renvoyé.
+			if ( is_array( $document ) ) {
+				return array_merge( $response, $document );
+			}
+
 			$file_info = $this->check_file( $document );
 
 			if ( $file_info['exists'] ) {
@@ -445,6 +450,11 @@ if ( ! class_exists( '\eoxia\ODT_Class' ) ) {
 		 * @return object             Le document courant
 		 */
 		public function set_document_meta( $data_key, $data_value, $current_odf ) {
+			// Une donnée absente (signature ou image non renseignée) vide la balise du modèle.
+			if ( empty( $data_value ) && ( is_array( $data_value ) || null === $data_value ) ) {
+				$data_value = '';
+			}
+
 			// Dans le cas où la donnée a écrire est une valeur "simple" (texte).
 			if ( ! is_array( $data_value ) ) {
 				$current_odf->setVars( $data_key, stripslashes( $data_value ), true, 'UTF-8' );

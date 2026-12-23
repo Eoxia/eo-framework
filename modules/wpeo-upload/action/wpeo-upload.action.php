@@ -117,9 +117,7 @@ if ( ! class_exists( '\eoxia\WPEO_Upload_Action' ) ) {
 					}
 				}
 				if ( ! empty( $element->data['id'] ) ) {
-					ob_start();
-					do_shortcode( '[wpeo_upload id="' . $element->data['id'] . '" model_name="' . str_replace( '\\', '/', $data['model_name'] ) . '" field_name="' . $data['field_name'] . '" mime_type="' . $data['mime_type'] . '" single="' . $data['single'] . '" size="' . $data['size'] . '" ]' );
-					$view = ob_get_clean();
+					$view = WPEO_Upload_Class::g()->get_button_view( $element->data['id'], $data );
 				}
 			} else {
 				if ( 'application' === $data['mime_type'] ) {
@@ -169,15 +167,13 @@ if ( ! class_exists( '\eoxia\WPEO_Upload_Action' ) ) {
 
 			$element = WPEO_Upload_Class::g()->dissociate_file( $data );
 
-			ob_start();
-			do_shortcode( '[wpeo_upload id="' . $element->data['date']['id'] . '" model_name="' . str_replace( '\\', '/', $data['model_name'] ) . '" field_name="' . $data['field_name'] . '" mime_type="' . $data['mime_type'] . '" single="' . $data['single'] . '" size="' . $data['size'] . '" ]' );
 			wp_send_json_success( array(
 				'namespace'        => '',
 				'module'           => 'gallery',
 				'callback_success' => 'dissociatedFileSuccess',
-				'view'             => ob_get_clean(),
+				'view'             => WPEO_Upload_Class::g()->get_button_view( $element->data['id'], $data ),
 				'id'               => $data['id'],
-				'close_popup'      => ! empty( $element->data['data']['associated_document_id'][ $data['field_name'] ] ) ? false : true,
+				'close_popup'      => ! empty( $element->data['associated_document_id'][ $data['field_name'] ] ) ? false : true,
 			) );
 		}
 
@@ -223,13 +219,11 @@ if ( ! class_exists( '\eoxia\WPEO_Upload_Action' ) ) {
 
 			$element = WPEO_Upload_Class::g()->set_thumbnail( $data );
 
-			ob_start();
-			do_shortcode( '[wpeo_upload id="' . $element->data['id'] . '" model_name="' . str_replace( '\\', '/', $data['model_name'] ) . '" field_name="' . $data['field_name'] . '" mime_type="' . $data['mime_type'] . '" single="' . $data['single'] . '" size="' . $data['size'] . '" ]' );
 			wp_send_json_success( array(
 				'namespace' => '',
 				'module' => 'gallery',
 				'callback_success' => 'successfulSetThumbnail',
-				'view' => ob_get_clean(),
+				'view' => WPEO_Upload_Class::g()->get_button_view( $element->data['id'], $data ),
 				'id' => $data['id'],
 				'file_id' => $data['file_id'],
 			) );

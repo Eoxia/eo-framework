@@ -66,17 +66,17 @@ if ( ! class_exists( '\eoxia\Init_Util' ) ) {
 		private function read_core_util_file_and_include( $path, $plugin_slug ) {
 			$path_to_core_folder_util = $path . 'core/util/';
 			if ( ! file_exists( $path_to_core_folder_util ) ) {
-				return new \WP_Error( 'broke', __( 'Impossible de charger les fichiers .utils', $plugin_slug ) );
+				return new \WP_Error( 'broke', 'Impossible de charger les fichiers .utils' );
 			}
 
 			if ( ! is_dir( $path_to_core_folder_util ) ) {
-				return new \WP_Error( 'broke', __( '$path_to_core_folder_util n\'est pas un dossier', $plugin_slug ) );
+				return new \WP_Error( 'broke', '$path_to_core_folder_util n\'est pas un dossier' );
 			}
 
 			$list_file_name = scandir( $path_to_core_folder_util );
 
 			if ( ! $list_file_name || ! is_array( $list_file_name ) ) {
-				return new \WP_Error( 'broke', __( 'Impossible de charger les fichiers .utils', $plugin_slug ) );
+				return new \WP_Error( 'broke', 'Impossible de charger les fichiers .utils' );
 			}
 
 			if ( ! empty( $list_file_name ) ) {

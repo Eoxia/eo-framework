@@ -18,7 +18,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 if ( ! class_exists( '\eoxia\Data_Class' ) ) {
 	/**
 	 * Gestion de la construction des données selon les modèles.
+	 *
+	 * Les extensions ajoutent leurs propres champs à la volée sur ces objets : c'est voulu.
 	 */
+	#[\AllowDynamicProperties]
 	class Data_Class extends Helper_Class {
 
 		/**
@@ -57,6 +60,13 @@ if ( ! class_exists( '\eoxia\Data_Class' ) ) {
 		private $req_method;
 
 		/**
+		 * Les données de l'objet, construites selon le schéma.
+		 *
+		 * @var array
+		 */
+		public $data;
+
+		/**
 		 * Appelle la méthode pour dispatcher les données.
 		 *
 		 * @since 1.0.0
@@ -65,7 +75,7 @@ if ( ! class_exists( '\eoxia\Data_Class' ) ) {
 		 * @param Array  $data       Les données non traité. Peut être null, permet de récupérer le schéma.
 		 * @param string $req_method La méthode HTTP actuellement utilisée.
 		 */
-		public function __construct( $data = null, $req_method ) {
+		public function __construct( $data = null, $req_method = null ) {
 			$this->wp_errors  = new \WP_Error();
 			$this->req_method = ( null !== $req_method ) ? strtoupper( $req_method ) : null;
 

@@ -66,9 +66,10 @@ if ( ! class_exists( '\eoxia\WPEO_Upload_Class' ) ) {
 			$data['title']        = ! empty( $_POST['title'] ) ? sanitize_text_field( wp_unslash( $_POST['title'] ) ) : '';
 			$data['mode']         = ! empty( $_POST['mode'] ) ? sanitize_text_field( wp_unslash( $_POST['mode'] ) ) : '';
 			$data['field_name']   = ! empty( $_POST['field_name'] ) ? sanitize_text_field( wp_unslash( $_POST['field_name'] ) ) : '';
-			$model_name           = ! empty( $_POST['model_name'] ) ? stripslashes( sanitize_text_field( wp_unslash( $_POST['model_name'] ) ) ) : '';
+			// Un seul retrait des barres obliques inverses : le nom contient l'espace de noms (\digi\Risk_Class).
+			$model_name           = ! empty( $_POST['model_name'] ) ? sanitize_text_field( wp_unslash( $_POST['model_name'] ) ) : '';
 			$data['model_name']   = ( ! empty( $model_name ) && class_exists( $model_name ) && is_subclass_of( $model_name, '\eoxia\Object_Class' ) ) ? $model_name : '';
-			$data['custom_class'] = ! empty( $_POST['custom_class'] ) ? stripslashes( sanitize_text_field( wp_unslash( $_POST['custom_class'] ) ) ) : '';
+			$data['custom_class'] = ! empty( $_POST['custom_class'] ) ? sanitize_text_field( wp_unslash( $_POST['custom_class'] ) ) : '';
 			$data['size']         = ! empty( $_POST['size'] ) ? sanitize_text_field( wp_unslash( $_POST['size'] ) ) : 'thumbnail';
 			$data['single']       = ! empty( $_POST['single'] ) ? sanitize_text_field( wp_unslash( $_POST['single'] ) ) : 'false';
 			$data['mime_type']    = ! empty( $_POST['mime_type'] ) ? sanitize_text_field( wp_unslash( $_POST['mime_type'] ) ) : '';
@@ -252,6 +253,31 @@ if ( ! class_exists( '\eoxia\WPEO_Upload_Class' ) ) {
 		 */
 		public function out_all_attributes( $data ) {
 			require \eoxia\Config_Util::$init['eo-framework']->wpeo_upload->path . '/view/box/gallery/attributes.view.php';
+		}
+
+		/**
+		 * Get the up-to-date button of an element, with the nonce matching its new state.
+		 *
+		 * @since 1.0.1
+		 *
+		 * @param integer $element_id The id of the POST Element.
+		 * @param array   $data       The data of the request, see get_post_data().
+		 *
+		 * @return string             The HTML of the button.
+		 */
+		public function get_button_view( $element_id, $data ) {
+			return WPEO_Upload_Shortcode::g()->wpeo_upload( array(
+				'id'           => $element_id,
+				'title'        => $data['title'],
+				'mode'         => $data['mode'],
+				'field_name'   => $data['field_name'],
+				'model_name'   => $data['model_name'],
+				'custom_class' => $data['custom_class'],
+				'size'         => $data['size'],
+				'single'       => $data['single'],
+				'mime_type'    => $data['mime_type'],
+				'upload_dir'   => $data['upload_dir'],
+			) );
 		}
 	}
 
